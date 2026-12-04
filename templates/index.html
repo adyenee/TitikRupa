@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="ivory">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TitikRupa 2.4 — Guided Design Audit</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/app.css" />
+</head>
+<body>
+  <div id="landingView" class="landing-shell">
+    <header class="landing-nav">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="9" height="9" rx="3" fill="currentColor" opacity="0.95"/>
+            <circle cx="17.5" cy="6.5" r="4.5" fill="#10B981"/>
+            <rect x="2" y="13" width="9" height="9" rx="4.5" fill="#F472B6"/>
+            <rect x="13" y="13" width="9" height="9" rx="3" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </span>
+        <span class="brand-name">TitikRupa</span>
+        <span class="version-pill">2.4 Studio Tour</span>
+      </div>
+      <div class="nav-actions">
+        <span class="nav-chip">Computer Vision · Visual Design Audit</span>
+        <button id="guideBtn" class="icon-btn" title="Panduan penggunaan" aria-label="Panduan penggunaan">?</button>
+        <button id="landingThemeBtn" class="icon-btn" title="Ganti Tema (Ivory / Obsidian)" aria-label="Ganti Tema">◐</button>
+      </div>
+    </header>
+
+    <main class="landing-hero">
+      <section class="hero-copy">
+        <div class="eyebrow">
+          <span class="dot-pulse"></span>
+          Creative Design Intelligence · Computer Vision Engine
+        </div>
+        <h1>Evaluasi desain secara <span class="gradient-text">visual, presisi,</span> dan interaktif.</h1>
+        <p class="hero-lead">
+          Lebih dari sekadar pembaca teks. Unggah poster, feed, PDF, atau presentasi untuk membedah komposisi, kontras WCAG, gamut cetak CMYK, spektrum 2D FFT, hingga aliran mata PCA langsung di atas kanvas interaktif.
+        </p>
+
+        <div id="dropZone" class="dropzone" tabindex="0" role="button" aria-label="Unggah file desain">
+          <input id="fileInput" type="file" hidden accept=".png,.jpg,.jpeg,.webp,.bmp,.tif,.tiff,.gif,.pdf,.pptx,.docx,.doc,.xlsx,.xls,.odt,.ods,.odp,.ppt,.svg,.odg" />
+          <div class="dropzone-icon">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+              <polyline points="17 8 12 3 7 8"/>
+              <line x1="12" y1="3" x2="12" y2="15"/>
+            </svg>
+          </div>
+          <div class="dropzone-text">
+            <strong>Tarik &amp; lepas karya desainmu di sini</strong>
+            <span>atau klik untuk memilih · PNG, JPG, WEBP, PDF, PPTX, DOCX</span>
+          </div>
+          <span class="dropzone-cta">Pilih File</span>
+        </div>
+
+        <div class="landing-config">
+          <label><span>Target media</span><select id="landingPreset" class="field-control"></select></label>
+          <label><span>Mode output</span><select id="landingOutputMode" class="field-control"><option value="digital">Digital / layar</option><option value="print">Cetak / print</option></select></label>
+          <div class="landing-print-fields hidden" id="landingPrintFields">
+            <label><span>Lebar (cm)</span><input id="landingPrintWidth" class="field-control" type="number" min="1" value="60"></label>
+            <label><span>Tinggi (cm)</span><input id="landingPrintHeight" class="field-control" type="number" min="1" value="80"></label>
+            <label><span>Target PPI</span><select id="landingTargetPpi" class="field-control"><option value="300">300</option><option value="240">240</option><option value="150">150</option></select></label>
+          </div>
+        </div>
+        <div class="demo-row">
+          <span class="demo-label">Belum punya file?</span>
+          <button id="demoPosterBtn" class="btn btn-emerald">✦ Coba poster demo</button>
+          <span class="demo-hint">Gunakan demo untuk mengenal alur audit.</span>
+        </div>
+      </section>
+
+      <section class="hero-visual" aria-hidden="true">
+        <div class="studio-mockup">
+          <div class="mockup-bar">
+            <span class="m-dot m-rose"></span>
+            <span class="m-dot m-amber"></span>
+            <span class="m-dot m-emerald"></span>
+            <span class="mockup-title">malang_exhibition_poster.png · 1080×1350</span>
+          </div>
+          <div class="mockup-stage">
+            <div class="mock-art">
+              <div class="mock-box mock-t1"><span>T1 · 12.4:1 AAA</span></div>
+              <div class="mock-circle"></div>
+              <div class="mock-box mock-v1"><span>V1 · Lingkaran</span></div>
+              <div class="mock-pca-line"></div>
+              <div class="mock-grid-v1"></div>
+              <div class="mock-grid-v2"></div>
+              <div class="mock-grid-h1"></div>
+              <div class="mock-grid-h2"></div>
+            </div>
+            <div class="floating-score-card">
+              <div class="fsc-ring">88</div>
+              <div><strong>Studio Index</strong><span>7 teknologi visual aktif</span></div>
+            </div>
+            <div class="floating-lens-pills">
+              <span class="lp active">Squint LPF</span>
+              <span class="lp">2D FFT</span>
+              <span class="lp">CMYK Gamut</span>
+              <span class="lp">Otsu η</span>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <section class="chapters-strip">
+      <div class="strip-header"><span>TEKNOLOGI VISUAL DI BALIK ANALISIS</span></div>
+      <div class="chapter-grid">
+        <div class="ch-card"><span class="ch-num">CV 02</span><strong>Fundamentals</strong><p>Weber, Kontras Simultan, Banding, Blocking &amp; Distance Transform</p></div>
+        <div class="ch-card"><span class="ch-num">CV 03</span><strong>Intensity &amp; Spatial</strong><p>Histogram 4-Tipe, Gamma, Laplacian, Noise Median &amp; Sobel</p></div>
+        <div class="ch-card"><span class="ch-num">CV 04</span><strong>Frequency (FFT)</strong><p>Spektrum 2D FFT, Indeks Clutter, Moiré &amp; Squint Test LPF</p></div>
+        <div class="ch-card"><span class="ch-num">CV 06</span><strong>Color Processing</strong><p>Gamut CMYK (TAC), Color Slicing, YCbCr &amp; Simulasi Buta Warna</p></div>
+        <div class="ch-card"><span class="ch-num">CV 09</span><strong>Morphology</strong><p>Boundary, Hole Filling, Soliditas Convex Hull &amp; Skeleton Stroke</p></div>
+        <div class="ch-card"><span class="ch-num">CV 10</span><strong>Segmentation</strong><p>Otsu Separabilitas η, Hough Grid Skew &amp; Watershed Chunks</p></div>
+        <div class="ch-card"><span class="ch-num">CV 11</span><strong>Description</strong><p>Poligon Bentuk, Bilangan Euler, GLCM, Hu Moments &amp; PCA Axis</p></div>
+      </div>
+    </section>
+  </div>
+
+  <div id="studioView" class="studio-shell hidden">
+    <header class="studio-topbar">
+      <div class="topbar-left">
+        <button id="backHomeBtn" class="btn-ghost" title="Unggah file baru">← Ganti desain</button>
+        <div class="divider-v"></div>
+        <div class="file-badge">
+          <strong id="fileNameLabel">Desain.png</strong>
+          <span id="fileDimsLabel">1080 × 1350 px</span>
+        </div>
+        <span id="ocrStatusPill" class="pill pill-subtle">OCR</span>
+      </div>
+
+      <div class="topbar-center">
+        <label class="preset-select-wrap" title="Target media & rasio kanvas">
+          <span class="preset-lbl">Target media</span>
+          <select id="presetSelect"></select>
+        </label>
+        <label class="preset-select-wrap output-select-wrap" title="Mode output">
+          <span class="preset-lbl">Output</span>
+          <select id="outputMode" class="field-control"><option value="digital">Digital</option><option value="print">Cetak</option></select>
+        </label>
+        <button id="uploadAnotherBtn" class="btn-outline">+ Ganti file</button>
+      </div>
+
+      <div class="topbar-right">
+        <div class="export-dropdown">
+          <button id="exportToggleBtn" class="btn btn-emerald">↓ Ekspor Hasil</button>
+          <div id="exportMenu" class="export-menu hidden">
+            <button data-export="pdf"><strong>Laporan Eksekutif PDF</strong><span>Skor 6-dimensi, analisis visual &amp; temuan</span></button>
+            <button data-export="zip"><strong>Paket Studio Lengkap (.ZIP)</strong><span>PDF + 11 Lensa PNG + CSV + JSON</span></button>
+            <button data-export="csv"><strong>Data Elemen (.CSV)</strong><span>Koordinat T#/V# &amp; kontras WCAG</span></button>
+            <button data-export="json"><strong>Data Audit Mentah (.JSON)</strong><span>Seluruh metrik visual</span></button>
+          </div>
+        </div>
+        <button id="studioGuideBtn" class="icon-btn" title="Panduan penggunaan">?</button>
+        <button id="studioThemeBtn" class="icon-btn" title="Ganti Tema (Ivory / Obsidian)">◐</button>
+      </div>
+    </header>
+
+    <div class="studio-body">
+      <section class="canvas-pane">
+        <div class="stage-toolbar">
+          <div class="stage-left-tools">
+            <span id="activeLensBadge" class="lens-active-tag">Kanvas &amp; Pointing</span>
+            <label class="toggle-chip" id="boxesToggleWrap">
+              <input id="toggleBoxes" type="checkbox" checked />
+              <span>Kotak Klik T#/V#</span>
+            </label>
+          </div>
+          <div class="stage-zoom-tools">
+            <button id="zoomOutBtn" class="mini-btn" title="Perkecil">−</button>
+            <span id="zoomLabel" class="zoom-readout">100%</span>
+            <button id="zoomInBtn" class="mini-btn" title="Perbesar">+</button>
+            <button id="zoomFitBtn" class="mini-btn" title="Reset Fit">Fit</button>
+          </div>
+        </div>
+
+        <div id="cbSubbar" class="context-subbar hidden">
+          <span>Simulasi Aksesibilitas Warna:</span>
+          <div class="seg-pills">
+            <button class="seg-pill active" data-cb="deuteranopia">Deuteranopia</button>
+            <button class="seg-pill" data-cb="protanopia">Protanopia</button>
+            <button class="seg-pill" data-cb="tritanopia">Tritanopia</button>
+            <button class="seg-pill" data-cb="grayscale">Grayscale Luminans</button>
+          </div>
+        </div>
+
+        <div id="labSubbar" class="context-subbar hidden">
+          <div class="lab-sliders">
+            <label><span>Gamma (γ): <strong id="valGamma">1.00</strong></span><input id="sliderGamma" type="range" min="0.45" max="2.20" step="0.05" value="1.00" /></label>
+            <label><span>CLAHE: <strong id="valClahe">2.0</strong></span><input id="sliderClahe" type="range" min="0" max="5.0" step="0.2" value="2.0" /></label>
+            <label><span>Unsharp: <strong id="valSharpen">0.8</strong></span><input id="sliderSharpen" type="range" min="0" max="2.2" step="0.1" value="0.8" /></label>
+            <button id="applyAutoGammaBtn" class="mini-btn accent">Auto Gamma</button>
+          </div>
+        </div>
+
+        <div id="stageViewport" class="stage-viewport">
+          <div id="canvasWrapper" class="canvas-wrapper">
+            <div id="standardStage" class="standard-stage">
+              <img id="stageImage" alt="Pratinjau Desain" draggable="false" />
+              <svg id="boxOverlaySvg" class="box-overlay-svg"></svg>
+            </div>
+            <div id="compareStage" class="compare-stage hidden">
+              <img id="compareAfterImg" class="compare-img" alt="Hasil Enhancement CV" draggable="false" />
+              <div id="compareBeforeClip" class="compare-before-clip">
+                <img id="compareBeforeImg" class="compare-img" alt="Desain Asli" draggable="false" />
+              </div>
+              <div id="compareDivider" class="compare-divider"><span class="compare-handle">⇄</span></div>
+              <span class="compare-tag left">Asli</span>
+              <span class="compare-tag right">CV Enhanced</span>
+              <input id="compareRange" class="compare-range" type="range" min="5" max="95" value="50" aria-label="Geser perbandingan sebelum dan sesudah" />
+            </div>
+          </div>
+          <div id="lensCaption" class="lens-caption">Klik langsung kotak <b>T#</b> atau <b>V#</b> di atas desain untuk menginspeksi kontras &amp; properti elemen.</div>
+        </div>
+
+        <div id="deckStrip" class="deck-strip hidden">
+          <div class="deck-strip-head">
+            <strong id="deckTitle">Deck Multi-Halaman</strong>
+            <span id="deckConsistencyBadge" class="pill pill-emerald"></span>
+          </div>
+          <div id="deckThumbs" class="deck-thumbs"></div>
+        </div>
+
+        <div class="lens-dock-wrap">
+          <div id="lensDock" class="lens-dock" role="tablist" aria-label="Lensa Inspeksi Computer Vision"></div>
+        </div>
+      </section>
+
+      <aside class="inspector-pane">
+        <nav class="inspector-tabs" role="tablist">
+          <button class="tab-btn active" data-tab="overview">Ringkasan</button>
+          <button class="tab-btn" data-tab="findings">Temuan <span id="findingsCountBadge" class="count-pill">0</span></button>
+          <button class="tab-btn" data-tab="cv7">Alat Visual</button>
+          <button class="tab-btn" data-tab="elements">Elemen <span id="elementsCountBadge" class="count-pill">0</span></button>
+        </nav>
+
+        <div id="tab-overview" class="tab-panel active">
+          <div class="bento-hero-score">
+            <div class="score-ring-wrap">
+              <svg viewBox="0 0 110 110" class="score-ring-svg">
+                <circle cx="55" cy="55" r="46" class="ring-track" />
+                <circle id="overallRingArc" cx="55" cy="55" r="46" class="ring-fill" stroke-dasharray="289" stroke-dashoffset="289" />
+              </svg>
+              <div class="score-ring-center">
+                <strong id="overallScoreNum">—</strong>
+                <span>/ 100</span>
+              </div>
+            </div>
+            <div class="score-meta">
+              <span class="pill pill-emerald">Indeks review heuristik</span>
+              <h3 id="overallVerdict">Menunggu analisis…</h3>
+              <p id="overallSub">Ringkasan indikator dari metrik audit; bukan skor estetika mutlak.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h4>Profil 6 Dimensi Evaluasi</h4><span class="muted-tag">CV + Desain</span></div>
+            <div id="radarContainer" class="radar-container"></div>
+            <div id="radarLegend" class="radar-legend"></div>
+          </div>
+
+          <div class="kpi-grid" id="quickKpis"></div>
+
+          <section class="smart-advice-section">
+            <div class="smart-section-head">
+              <div><span class="eyebrow">NEXT BEST ACTION</span><h4>Saran perbaikan pintar</h4><p>Rekomendasi tindakan yang dipilih dari temuan audit desain ini.</p></div>
+              <span class="smart-live-pill"><i></i> Berbasis temuan</span>
+            </div>
+            <div id="smartAdviceList" class="smart-advice-grid"></div>
+          </section>
+
+          <div class="card">
+            <div class="card-head"><h4>Palet Warna Dominan</h4><span id="harmonyBadge" class="pill pill-rose">—</span></div>
+            <div id="paletteStrip" class="palette-strip"></div>
+            <div id="paletteList" class="palette-list"></div>
+            <p id="harmonyNote" class="card-note"></p>
+          </div>
+
+          <div class="card">
+            <div class="card-head"><h4>Histogram Luminans &amp; RGB</h4><span id="histClassBadge" class="pill pill-subtle">—</span></div>
+            <canvas id="histogramCanvas" width="380" height="128" class="hist-canvas"></canvas>
+            <div id="histMetaRow" class="mini-stat-row"></div>
+          </div>
+        </div>
+
+        <div id="tab-findings" class="tab-panel">
+          <div class="filter-row">
+            <button class="filter-pill active" data-filter="all">Semua</button>
+            <button class="filter-pill" data-filter="warn">Perlu Ditinjau</button>
+            <button class="filter-pill" data-filter="info">Info &amp; Insight</button>
+          </div>
+          <div id="findingsList" class="findings-list"></div>
+        </div>
+
+        <div id="tab-cv7" class="tab-panel">
+          <div class="cv7-intro">
+            <strong>Alat visual untuk menyempurnakan desain</strong>
+            <p>TitikRupa memilih saran berdasarkan temuan pada desain aktif. Jalankan perbaikan yang relevan, lihat hasilnya, lalu bandingkan dengan karya asli sebelum menyimpan.</p>
+          </div>
+          <div class="smart-tools-heading">
+            <div><span class="eyebrow">SARAN UNTUK DESAIN INI</span><h4>Alat yang relevan dengan temuan</h4></div>
+            <span class="muted-tag">Kontekstual</span>
+          </div>
+          <div id="smartToolsGrid" class="smart-tools-grid"></div>
+          <details class="other-tools-details">
+            <summary><span><b>Jelajahi teknologi dan alat lainnya</b><small>Metode visual lain tetap tersedia bila diperlukan</small></span><span class="advanced-chevron">⌄</span></summary>
+            <div class="cv-chapter-heading"><div><span class="eyebrow">VISUAL TOOLKIT</span><h4>Teknologi di balik alat</h4></div><span class="muted-tag">7 domain analisis</span></div>
+            <div id="cv7List" class="cv7-list"></div>
+          </details>
+
+          <details class="advanced-cv-details">
+            <summary><span><b>Pengaturan teknik lanjutan</b><small>Kontrol manual dan eksperimen pemrosesan citra</small></span><span class="advanced-chevron">⌄</span></summary>
+            <div class="cv-workbench">
+            <div class="cv-control-panel">
+              <div class="cv-control-head"><span class="cv-control-icon">✳</span><div><b>Eksperimen pada desain ini</b><small>Sumber otomatis mengikuti halaman audit aktif</small></div></div>
+              <label class="field-label" for="cvChapterSelect">Kelompok teknik</label>
+              <select id="cvChapterSelect" class="field-control"></select>
+              <label class="field-label" for="cvOperationSelect">Teknik Computer Vision</label>
+              <select id="cvOperationSelect" class="field-control"></select>
+              <div class="operation-desc" id="cvOperationDesc">Pilih teknik untuk melihat penjelasan.</div>
+              <div id="cvParameters" class="lab-parameters"></div>
+              <div id="cvSecondFrameWrap" class="second-frame-wrap hidden">
+                <label class="field-label" for="cvSecondFrame">Gambar pembanding</label>
+                <input id="cvSecondFrame" type="file" accept="image/*" class="field-control">
+                <small>Diperlukan hanya untuk operasi dua citra.</small>
+              </div>
+              <button id="cvRunBtn" class="btn btn-emerald btn-full" disabled>Jalankan pada desain <span>↗</span></button>
+              <div class="cv-source-note"><span>●</span> Sumber: <b id="cvSourceName">Belum ada desain</b></div>
+            </div>
+            <div class="cv-output-panel">
+              <div class="cv-output-head"><div><span class="eyebrow">VISUAL RESULT</span><h4 id="cvOutputTitle">Hasil pemrosesan tampil di sini</h4><p id="cvOutputSub">Pilih alat untuk melihat hasil dan metrik perubahan.</p></div><div class="cv-output-actions"><button id="cvShowOnCanvas" class="btn-outline" disabled>Lihat di kanvas</button><button id="cvCompareBtn" class="btn-outline" disabled>Bandingkan</button><button id="cvDownloadBtn" class="btn btn-emerald" disabled>Unduh PNG ↓</button></div></div>
+              <div class="cv-output-frame" id="cvOutputFrame"><div class="cv-output-empty"><span>✳</span><b>Belum ada hasil</b><small>Hasil akan muncul sebagai preview visual, bukan hanya angka.</small></div><img id="cvOutputImage" alt="Hasil Computer Vision" hidden></div>
+              <div id="cvSmartAdvice" class="cv-smart-advice hidden"></div>
+              <div class="cv-metrics-grid" id="cvOutputMetrics"></div>
+              <div class="cv-learning-note"><b id="cvConceptTitle">Eksperimen visual</b><p id="cvConceptText">Teknik yang dipilih akan dijelaskan berdasarkan konsep pemrosesan citra terkait.</p></div>
+            </div>
+          </div>
+            </details>
+        </div>
+
+        <div id="tab-elements" class="tab-panel">
+          <div id="selectedElementCard" class="selected-el-card hidden"></div>
+          <div class="el-section-head"><h4>Elemen Teks (OCR)</h4><span id="textCountLbl" class="muted-tag">0 item</span></div>
+          <div id="textElementsList" class="el-list"></div>
+          <div class="el-section-head" style="margin-top:14px"><h4>Elemen Visual Non-Teks</h4><span id="visualCountLbl" class="muted-tag">0 item</span></div>
+          <div id="visualElementsList" class="el-list"></div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div id="loadingOverlay" class="loading-overlay hidden">
+    <div class="loader-card">
+      <div class="spinner"></div>
+      <strong id="loadingTitle">Menganalisis desain…</strong>
+      <span id="loadingSub">Memeriksa komposisi, warna, keterbacaan, dan kesiapan media</span>
+    </div>
+  </div>
+  <div id="quickGuideModal" class="guide-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="guideTitle">
+    <div class="guide-modal">
+      <div class="guide-top"><div class="guide-brand"><span class="brand-mark">◈</span><div><b>TitikRupa</b><small>QUICK START GUIDE</small></div></div><button id="guideCloseBtn" class="icon-btn" aria-label="Tutup panduan">×</button></div>
+      <div class="guide-progress"><span id="guideProgressBar"></span></div>
+      <div class="guide-body"><div class="guide-visual" id="guideVisual"><div class="guide-art-card"><span>T1 · TEXT</span><div class="guide-art-shape"></div><i></i><b>Design<br>with intent.</b></div></div><div class="guide-copy"><span class="eyebrow" id="guideStepLabel">LANGKAH 01 / 04</span><h2 id="guideTitle">Selamat datang di TitikRupa</h2><p id="guideText">TitikRupa membantu mengevaluasi komposisi, warna, tipografi, dan kesiapan media melalui analisis visual.</p><div class="guide-tip" id="guideTip">Mulai dari Audit Desain untuk memeriksa poster, feed, presentasi, atau dokumen.</div></div></div>
+      <div class="guide-footer"><div class="guide-footer-left"><button id="guideSkipBtn" class="btn-ghost">Lewati</button><button id="guideTourBtn" class="btn-outline">✦ Tur interaktif</button></div><div><button id="guidePrevBtn" class="btn-outline" disabled>← Kembali</button><button id="guideNextBtn" class="btn btn-emerald">Lanjutkan →</button></div></div>
+    </div>
+  </div>
+  <div id="productTour" class="product-tour hidden" aria-live="polite">
+    <div id="tourSpotlight" class="tour-spotlight"></div>
+    <section id="tourCard" class="tour-card" role="dialog" aria-modal="false" aria-labelledby="tourTitle">
+      <div class="tour-card-head"><span class="tour-kicker">TITIKRUPA · PANDUAN LANGSUNG</span><span id="tourCounter" class="tour-counter">1 / 6</span><button id="tourCloseBtn" class="tour-close" aria-label="Tutup tur">×</button></div>
+      <h3 id="tourTitle">Kenali area kerja</h3>
+      <p id="tourText">Ikuti sorotan untuk mengenal fitur utama TitikRupa.</p>
+      <div class="tour-card-footer"><button id="tourPrevBtn" class="btn-ghost" disabled>← Kembali</button><div><button id="tourNextBtn" class="btn btn-emerald">Berikutnya →</button></div></div>
+    </section>
+  </div>
+  <div id="toast" class="toast hidden"></div>
+
+  <script src="/static/config.js"></script>
+  <script src="/static/app.js"></script>
+</body>
+</html>

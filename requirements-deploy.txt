@@ -1,0 +1,11 @@
+fastapi==0.165.1
+uvicorn[standard]==0.55.0
+python-multipart==0.0.34
+numpy==2.2.6
+Pillow==12.3.0
+opencv-python-headless==4.14.0.94
+rapidocr==3.10.0
+onnxruntime==1.32.0
+pytesseract==0.3.13
+PyMuPDF==1.28.2
+reportlab==4.5.1

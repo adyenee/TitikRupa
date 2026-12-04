@@ -1,0 +1,25 @@
+services:
+  - type: web
+    name: titikrupa-api
+    runtime: docker
+    plan: free
+    region: singapore
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /api/health
+    autoDeploy: true
+    envVars:
+      - key: CORS_ALLOW_ORIGINS
+        value: "*"
+      - key: MAX_UPLOAD_MB
+        value: "24"
+      - key: MAX_PAGES
+        value: "12"
+      - key: MAX_SESSIONS
+        value: "2"
+      - key: OMP_NUM_THREADS
+        value: "1"
+      - key: OPENBLAS_NUM_THREADS
+        value: "1"
+      - key: PYTHONUNBUFFERED
+        value: "1"

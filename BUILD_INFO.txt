@@ -1,0 +1,3 @@
+TitikRupa 2.4 Studio Tour — Cloud Deployment Package
+Frontend: Vercel static output (public/)
+Backend: FastAPI on Render (Dockerfile)
