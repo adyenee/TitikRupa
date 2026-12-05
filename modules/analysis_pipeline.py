@@ -1,3 +1,39 @@
+"""Orkestrasi analisis desain TitikRupa.
+
+Modul ini menghubungkan komponen OCR, pengukuran keterbacaan, profil media,
+analisis elemen visual, palet warna, dan penyusunan temuan menjadi satu hasil
+analisis halaman. Fokusnya adalah menggabungkan keluaran tiap komponen, bukan
+menjalankan satu algoritma computer vision tunggal.
+
+ALUR IMPLEMENTASI
+    Gambar dikonversi ke RGB, kemudian teks dideteksi oleh OCR. Setiap baris
+    teks diperkaya dengan estimasi kontras lokal, tinggi tampilan, label ukuran,
+    dan status keandalan. Deteksi yang memenuhi kriteria keandalan digunakan
+    sebagai masukan profil komposisi dan layout agar kotak OCR yang meragukan
+    tidak mendominasi pengukuran.
+
+    Profil rasio kanvas, komposisi, hierarki, layout, dan warna dihitung secara
+    terpisah. Pada mode cetak, effective PPI turut dihitung berdasarkan ukuran
+    fisik. Temuan dari analisis visual dan kesiapan media kemudian digabungkan
+    ke dalam satu struktur hasil.
+
+POTONGAN KODE REPRESENTATIF
+    rgb = np.asarray(image.convert("RGB"), dtype=np.uint8)
+    raw_text = detect_text(rgb)
+    review_detections = [item for item in detections if item["is_reliable"]]
+    layout = layout_profile(rgb, review_detections, visual_elements)
+
+    Potongan tersebut memperlihatkan aliran data utama: citra menjadi masukan
+    OCR, hasil OCR disaring berdasarkan keandalan, lalu dipakai bersama
+    kandidat elemen visual untuk menghitung profil tata letak.
+
+KELUARAN
+    analyze_page mengembalikan dimensi dan mode media, status OCR, deteksi teks
+    dan visual, profil komposisi/hierarki/layout/palet, daftar temuan, ringkasan,
+    serta representasi PNG dalam Base64 untuk citra asli, overlay, palet, dan
+    heatmap. Estimasi otomatis tetap memiliki batas sesuai karakter gambar.
+"""
+
 from __future__ import annotations
 
 import base64
@@ -18,6 +54,11 @@ from modules.visual_analysis import (
 
 
 def png_b64(image: Image.Image | np.ndarray) -> str:
+    """Mengubah objek gambar atau array NumPy menjadi string PNG Base64.
+
+    Data gambar diserialisasi ke buffer memori sebagai PNG terkompresi, lalu
+    byte hasilnya dikodekan Base64 agar dapat disimpan di struktur hasil.
+    """
     if isinstance(image, np.ndarray):
         image = Image.fromarray(image.astype(np.uint8))
     buff = io.BytesIO()
@@ -33,6 +74,13 @@ def analyze_page(
     print_height_cm: float = 80.0,
     target_ppi: int = 300,
 ) -> dict[str, Any]:
+    """Menggabungkan seluruh tahap analisis menjadi satu struktur hasil.
+
+    Target preset menentukan dimensi media digital atau ukuran fisik cetak.
+    OCR menghasilkan kotak teks; metrik keterbacaan ditambahkan per baris.
+    Deteksi yang lolos kriteria keandalan menjadi masukan analisis visual dan
+    layout. Seluruh profil dan temuan akhirnya dikemas bersama gambar overlay.
+    """
     image = image.convert("RGB")
     rgb = np.asarray(image, dtype=np.uint8)
     height, width = rgb.shape[:2]
@@ -130,6 +178,12 @@ def analyze_page(
 
 
 def explain_finding(finding: dict) -> dict:
+    """Memetakan temuan analisis ke penjelasan metrik yang sesuai.
+
+    Kategori dan judul temuan dicocokkan dengan kunci pada METRIC_GUIDE.
+    Penjelasan makna dan alasan berasal dari pustaka, sedangkan tindakan
+    memprioritaskan saran yang sudah melekat pada temuan.
+    """
     category = str(finding.get("category", "")).lower()
     title = str(finding.get("title", "")).lower()
     key = "aspect"
