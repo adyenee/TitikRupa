@@ -14,7 +14,7 @@ Varians Laplacian menjadi proksi ketajaman karena respons turunan kedua
 cenderung meningkat pada citra dengan detail tepi yang lebih jelas. Canny
 menghasilkan peta tepi yang dipakai untuk menghitung kepadatan tepi.
 
-CATATAN INTERPRETASI
+CATATAN:
     Kontras yang dihitung adalah estimasi global dari persentil intensitas,
     bukan kontras pasangan teks dan latar. Skor gabungan merupakan indikator
     heuristik untuk pemeriksaan awal, bukan penilaian estetika atau sertifikasi
