@@ -1,8 +1,58 @@
-"""Interactive Computer Vision lab covering the supplied module chapters.
+"""Laboratorium Computer Vision TitikRupa.
 
-All operations are deterministic image-processing demonstrations. They are
-not semantic AI judgements and should be interpreted in the context of the
-source image and the intended design.
+CATATAN IMPLEMENTASI MATERI
+---------------------------
+Bab 02 — Dasar Citra Digital
+    Citra diperlakukan sebagai matriks piksel. Implementasi mencakup grayscale,
+    kuantisasi, sampling, interpolasi, operasi piksel, logika biner, dan geometri.
+    Preset HD Upscale memakai interpolasi Lanczos4 serta sharpening opsional;
+    ukuran piksel bertambah, tetapi detail asli yang tidak ada tidak diciptakan.
+
+Bab 03 — Transformasi Intensitas dan Filter Spasial
+    Intensitas diolah melalui transformasi negatif, log, gamma, peregangan
+    kontras, threshold, histogram, dan filter spasial. Auto Enhance bekerja
+    pada kanal luminans LAB: peregangan persentil, CLAHE, lalu sharpening ringan.
+
+Bab 04 — Domain Frekuensi
+    FFT 2D memindahkan representasi citra ke spektrum frekuensi. Filter LPF, HPF,
+    band, dan notch membentuk mask spektrum sebelum inverse FFT. Preset Frequency
+    Cleanup memakai Gaussian low-pass pada luminans dan mencampurkan hasilnya
+    dengan citra awal; noise halus dapat berkurang, tetapi detail kecil juga
+    berpotensi melembut.
+
+Bab 06 — Pemrosesan Citra Warna
+    Implementasi mencakup representasi RGB, CMY, HSI, HSV, YCbCr, pseudocolor,
+    slicing, segmentasi warna, dan operasi kanal. Color Balance Assist memakai
+    asumsi gray-world: rerata kanal RGB diseimbangkan, lalu vibrance diatur
+    melalui kanal saturasi HSV. Cast warna yang disengaja dapat ikut berubah.
+
+Bab 09 — Morfologi Citra
+    Operasi biner dan grayscale menggunakan structuring element, antara lain
+    erosi, dilasi, opening, closing, gradient, pengisian lubang, komponen
+    terhubung, convex hull, skeleton, thinning, thickening, dan pruning.
+    Preset Rapikan Scan & Logo menerapkan median, opening, dan closing pada
+    luminans LAB, kemudian mencampurkan hasil sesuai kekuatan pemrosesan.
+
+Bab 10 — Segmentasi Citra
+    Fitur mencakup deteksi tepi, Hough, thresholding, region growing,
+    split-merge, watershed, dan perbandingan dua frame. Quick Background Cutout
+    memakai GrabCut dengan rectangle awal, perapian mask morfologi, dan
+    Gaussian feather pada kanal alpha. Metode ini bukan pengenalan objek semantik.
+
+Bab 11 — Representasi dan Deskripsi
+    Kontur dan region diringkas melalui luas, perimeter, circularity, solidity,
+    chain code, pendekatan poligon, radial signature, Fourier descriptors,
+    Hu moments, PCA, GLCM, topologi, dan skeleton. Layout Guide menggabungkan
+    rule of thirds, respons tepi, tekstur/kontras, saturasi, dan pusat saliency
+    sebagai petunjuk visual, bukan keputusan komposisi otomatis.
+
+CATATAN UMUM
+------------
+Modul ini menggunakan OpenCV, NumPy, dan Pillow. Setiap operasi menghasilkan
+citra keluaran beserta metrik numerik yang menjelaskan prosesnya. Hasilnya
+bersifat deterministik dan berbasis pemrosesan citra klasik; bukan penilaian
+semantik atau jaminan kualitas desain. Interpretasi tetap bergantung pada
+karakter gambar dan tujuan penggunaannya.
 """
 from __future__ import annotations
 
@@ -146,6 +196,12 @@ def _fill_holes(binary: np.ndarray) -> np.ndarray:
 
 
 def _frequency_filter(gray: np.ndarray, kind: str, params: dict) -> tuple[np.ndarray, dict]:
+    """Menerapkan mask frekuensi pada spektrum FFT citra grayscale.
+
+    Jarak setiap frekuensi dihitung dari pusat spektrum. Mask ideal, Gaussian,
+    atau Butterworth kemudian meloloskan/menolak rentang tertentu; inverse FFT
+    mengubah spektrum hasil filter kembali menjadi citra spasial.
+    """
     src = gray.astype(np.float32)
     h, w = src.shape
     spectrum = np.fft.fftshift(np.fft.fft2(src))
@@ -195,6 +251,12 @@ def _frequency_filter(gray: np.ndarray, kind: str, params: dict) -> tuple[np.nda
 
 
 def _glcm_features(gray: np.ndarray, levels: int = 16) -> dict:
+    """Mengukur tekstur melalui GLCM dan statistik intensitas.
+
+    Intensitas dikuantisasi menjadi sejumlah level. Pasangan piksel pada beberapa
+    arah membentuk matriks ko-kemunculan; matriks ini menjadi dasar contrast,
+    homogeneity, energy, correlation, dan entropy.
+    """
     levels = int(np.clip(levels, 4, 32))
     quant = np.floor(gray.astype(np.float32) * levels / 256).astype(np.int32)
     quant = np.clip(quant, 0, levels - 1)
@@ -286,6 +348,12 @@ def _draw_signature(gray: np.ndarray, contour: np.ndarray) -> tuple[np.ndarray, 
 
 
 def _shape_analysis(rgb: np.ndarray, params: dict, mode: str) -> tuple[np.ndarray, dict]:
+    """Menghitung deskriptor dari kontur foreground terbesar.
+
+    Mask Otsu membentuk objek biner, kontur terluar dipilih, lalu geometri,
+    momen, sumbu, dan deskriptor dihitung sesuai mode yang dipilih. Ketepatan
+    hasil bergantung pada pemisahan foreground dan background.
+    """
     gray = _gray(rgb)
     mask, contours = _contour_data(gray, int(params.get("threshold", 127)))
     canvas = rgb.copy()
@@ -383,7 +451,12 @@ def _shape_analysis(rgb: np.ndarray, params: dict, mode: str) -> tuple[np.ndarra
 
 def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None = None,
                   second_rgb: np.ndarray | None = None) -> tuple[np.ndarray, dict[str, Any]]:
-    """Run one Computer Vision operation. Returns (RGB output, metrics)."""
+    """Menjalankan satu operasi Computer Vision dan mengembalikan (citra, metrik).
+
+    Parameter operasi menentukan algoritma dan nilai parameternya. second_rgb
+    dipakai pada analisis perbedaan dua frame. Keluaran metrik menyimpan ukuran
+    input/output, parameter utama, dan hasil pengukuran yang relevan.
+    """
     params = params or {}
     rgb = _rgb(np.asarray(rgb, dtype=np.uint8))
     gray = _gray(rgb)
@@ -391,8 +464,10 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
     metrics: dict[str, Any] = {"operation": operation, "input_width": w, "input_height": h}
     out: np.ndarray
 
-    # Chapter 02 — digital image fundamentals, sampling, quantization and geometry.
+    # Bab 02 — Dasar Citra Digital: piksel, sampling, kuantisasi, dan geometri.
     if operation == "upscale_hd":
+        # Lanczos4 menghitung nilai piksel baru dari tetangga berbobot sinc;
+        # sharpening ringan menonjolkan tepi setelah interpolasi, bukan detail baru.
         requested_scale = float(np.clip(params.get("scale", 2.0), 1.25, 4.0))
         max_pixels = int(np.clip(params.get("max_pixels", 32_000_000), 4_000_000, 40_000_000))
         max_side = 8000
@@ -480,8 +555,10 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         else: out = _u8(rgb.astype(float) + amount)
         metrics.update({"pixel_operation": op, "scalar": amount})
 
-    # Chapter 03 — intensity transformations and spatial filters.
+    # Bab 03 — Transformasi Intensitas dan Filter Spasial.
     elif operation == "auto_enhance":
+        # Auto Enhance memproses luminans LAB agar perubahan kontras tidak
+        # langsung menggeser kanal warna; CLAHE menyeimbangkan kontras lokal.
         lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
         light = lab[:, :, 0]
         p_low, p_high = np.percentile(light, [1.5, 98.5])
@@ -616,7 +693,7 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
             mag = cv2.magnitude(gx, gy); out = _u8(mag / max(1, float(mag.max())) * 255)
             metrics["gradient_mean"] = float(np.mean(mag))
 
-    # Chapter 04 — frequency-domain filtering and Fourier analysis.
+    # Bab 04 — Domain Frekuensi: FFT, mask frekuensi, dan inverse FFT.
     elif operation == "fft_spectrum":
         spectrum = np.fft.fftshift(np.fft.fft2(gray.astype(np.float32)))
         mag = 20 * np.log1p(np.abs(spectrum))
@@ -632,6 +709,8 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         metrics.update({"padded_width":int(padded.shape[1]),"padded_height":int(padded.shape[0]),
                         "note":"Zero-padding menambah kerapatan sampel spektrum, bukan detail citra asli."})
     elif operation == "frequency_cleanup":
+        # Gaussian low-pass meredam komponen frekuensi tinggi pada luminans;
+        # hasil inverse FFT dicampur dengan sumber agar intensitas efek terkontrol.
         lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
         light = lab[:, :, 0].astype(np.float32)
         radius = float(np.clip(params.get("radius", 48), 8, 220))
@@ -677,8 +756,10 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         filtered = np.fft.ifft2(np.fft.ifftshift(spectrum * highpass)).real
         out = _u8(np.expm1(filtered)); metrics.update({"gamma_low": gamma_l, "gamma_high": gamma_h, "cutoff": d0})
 
-    # Chapter 06 — colour models, pseudocolour and colour processing.
+    # Bab 06 — Pemrosesan Citra Warna dan representasi ruang warna.
     elif operation == "auto_color_balance":
+        # Gray-world menyamakan rerata kanal RGB sebagai titik netral perkiraan;
+        # penguatan dibatasi dan dicampur agar perubahan warna tidak berlebihan.
         source = rgb.astype(np.float32)
         channel_means = source.reshape(-1, 3).mean(axis=0)
         target_mean = float(np.mean(channel_means))
@@ -791,8 +872,10 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         buff.seek(0); out = np.asarray(Image.open(buff).convert("RGB"))
         metrics.update({"jpeg_quality": quality, "chroma_subsampling": "4:2:0" if subsampling == 2 else "4:4:4"})
 
-    # Chapter 09 — binary and grayscale morphology.
+    # Bab 09 — Morfologi biner dan grayscale.
     elif operation == "artwork_cleanup":
+        # Median mereduksi bintik; opening menekan tonjolan kecil dan closing
+        # merapatkan celah. Pemrosesan dilakukan pada luminans LAB.
         lab = cv2.cvtColor(rgb, cv2.COLOR_RGB2LAB)
         light = lab[:, :, 0]
         kernel_size = int(np.clip(params.get("kernel", 3), 3, 9))
@@ -862,8 +945,10 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         metrics.update({"structuring_element": str(params.get("shape", "ellipse")), "kernel_size": ksize,
                         "foreground_before_percent": float(np.mean(binary>0)*100), "foreground_after_percent": float(np.mean(out>0)*100)})
 
-    # Chapter 10 — edge detection, thresholding and region segmentation.
+    # Bab 10 — Deteksi tepi, thresholding, dan segmentasi region.
     elif operation == "background_remove":
+        # GrabCut memisahkan foreground/background dari rectangle awal;
+        # mask dirapikan secara morfologi lalu diperhalus sebagai kanal alpha.
         max_side = 1200
         scale = min(1.0, max_side / max(h, w))
         small = cv2.resize(rgb, (max(1, int(w * scale)), max(1, int(h * scale))),
@@ -987,6 +1072,8 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
         metrics["edge_or_segmentation_pixel_percent"] = float(np.mean(_gray(out)>0)*100)
 
     elif operation == "layout_guide":
+        # Pusat visual diperkirakan dari detail lokal dan saturasi; kotak region
+        # berasal dari kontur tepi. Overlay berfungsi sebagai panduan observasi.
         out = rgb.copy()
         # Rule-of-thirds guides.
         for gx in (w // 3, (2 * w) // 3):
@@ -1033,7 +1120,7 @@ def run_operation(rgb: np.ndarray, operation: str, params: dict[str, Any] | None
             "candidate_regions": len(boxes),
             "note": "Garis hijau menunjukkan rule of thirds, kotak jingga menandai region tepi, dan titik merah muda memperkirakan pusat perhatian visual.",
         })
-    # Chapter 11 — representation, boundary and region descriptors.
+    # Bab 11 — Representasi, deskripsi batas, bentuk, tekstur, dan topologi.
     elif operation in {"shape_descriptors", "boundary_chain", "polygon_approx", "shape_signature", "fourier_descriptors", "hu_moments", "pca_shape", "glcm_texture", "topology", "convex_deficiency", "medial_skeleton"}:
         if operation == "glcm_texture":
             metrics.update(_glcm_features(gray, int(params.get("levels",16))))
