@@ -1,3 +1,26 @@
+"""Pembacaan dan perenderan berkas desain menjadi citra halaman.
+
+Berkas raster dibuka dengan Pillow dan orientasi EXIF diperhitungkan. PDF
+dirender per halaman melalui PyMuPDF. Dokumen Office dikonversi ke PDF memakai
+LibreOffice, kemudian halamannya dirender. Untuk PPTX tersedia jalur fallback
+yang membaca struktur XML, relasi gambar, bentuk dasar, warna tema, dan teks.
+
+POTONGAN KODE REPRESENTATIF
+    extension = Path(filename).suffix.lower()
+    if extension in RASTER_EXTENSIONS:
+        pages = _open_raster(data)
+    if extension == ".pdf":
+        return _render_pdf(data, max_pages, pdf_scale)
+
+Ekstensi menentukan jalur pembacaan. Keluaran berupa daftar gambar halaman
+beserta metadata sumber, jumlah halaman, metode render, dan peringatan bila
+hanya sebagian halaman dimuat.
+
+Renderer PPTX fallback menggambar ulang bentuk umum dan gambar dari struktur
+XML. Efek kompleks seperti animasi, SmartArt, transparansi, gradien, transisi,
+dan font khusus tidak selalu identik dengan aplikasi Office aslinya.
+"""
+
 from __future__ import annotations
 
 import io
