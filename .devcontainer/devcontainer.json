@@ -1,0 +1,17 @@
+{
+  "name": "TitikRupa 2.4 Codespaces",
+  "build": {
+    "dockerfile": "../Dockerfile",
+    "context": ".."
+  },
+  "workspaceFolder": "/workspaces/TitikRupa",
+  "forwardPorts": [10000],
+  "portsAttributes": {
+    "10000": {
+      "label": "TitikRupa Web",
+      "onAutoForward": "notify",
+      "visibility": "public"
+    }
+  },
+  "remoteUser": "root"
+}
