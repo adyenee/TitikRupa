@@ -1,3 +1,26 @@
+"""Profil media, komposisi, hierarki, dan kesiapan keluaran desain.
+
+PRESETS menyimpan format kanvas digital dan ukuran fisik cetak. Fungsi profil
+membandingkan rasio sumber dengan target, memperkirakan area crop/ruang sisa,
+menghitung effective PPI, merangkum cakupan kotak teks, dan mengelompokkan
+ukuran teks. Rekomendasi media dihasilkan dari ambang heuristik yang eksplisit.
+
+POTONGAN KODE REPRESENTATIF
+    actual = image_width / max(1, image_height)
+    target = target_width / max(1e-9, target_height)
+    delta = abs(actual - target) / target * 100.0
+
+Perbedaan rasio dinyatakan sebagai persentase relatif terhadap format target.
+Pada profil cetak, jumlah piksel dibagi ukuran fisik dalam inci untuk
+memperkirakan effective PPI.
+
+Cakupan kotak teks dihitung sebagai luas gabungan agar area tumpang tindih
+tidak dihitung dua kali. Hierarki teks menggunakan pengelompokan deterministik
+pada log tinggi kotak OCR. Aktivitas visual dihitung dari tekstur lokal, tepi,
+dan saturasi di luar area teks; hasilnya merupakan proksi kompleksitas, bukan
+segmentasi semantik foto, ilustrasi, atau ornamen.
+"""
+
 
 from __future__ import annotations
 
