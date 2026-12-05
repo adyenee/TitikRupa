@@ -1,3 +1,21 @@
+"""Penyusunan laporan pemeriksaan desain dalam format PDF.
+
+Modul ini mengubah struktur hasil analisis menjadi dokumen A4 menggunakan
+ReportLab Platypus. Isi laporan mencakup ringkasan ukuran dan indikator desain,
+tabel temuan beserta prioritas dan saran, palet warna dominan, serta catatan
+interpretasi mengenai batas analisis otomatis.
+
+POTONGAN KODE REPRESENTATIF
+    findings = result.get("findings", [])
+    rows = [["Kategori", "Prioritas", "Temuan", "Saran"]]
+    for finding in findings:
+        rows.append([...])
+
+Data disusun menjadi elemen Paragraph, Table, dan Spacer. Teks di-escape
+sebelum ditempatkan pada Paragraph, kemudian dokumen dirender ke buffer memori
+dan dikembalikan sebagai byte PDF.
+"""
+
 from __future__ import annotations
 
 from io import BytesIO
