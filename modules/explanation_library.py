@@ -1,8 +1,17 @@
-"""
-TitikRupa explanation library.
+"""Pustaka penjelasan metrik dan temuan analisis TitikRupa.
 
-Centralized plain-language explanations and action guidance.
-Thresholds are heuristic guidance, not universal design laws.
+METRIC_GUIDE menyimpan nama indikator, makna, alasan, dan konteks tindak lanjut
+dalam bahasa yang konsisten. Data ini dipakai antarmuka dan laporan agar satu
+metrik memiliki penjelasan yang sama di berbagai bagian.
+
+POTONGAN KODE REPRESENTATIF
+    guide = METRIC_GUIDE.get(key, fallback_explanation)
+    return guide
+
+area_priority memeriksa confidence OCR, tinggi teks pratinjau, dan estimasi
+kontras. finding_action menghubungkan judul temuan umum ke uraian tindak lanjut.
+Ambang dan saran merupakan panduan heuristik; interpretasinya tetap bergantung
+pada fungsi elemen, konteks media, tujuan komunikasi, dan keputusan desain.
 """
 
 METRIC_GUIDE = {
