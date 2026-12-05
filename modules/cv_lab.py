@@ -1,12 +1,9 @@
-"""Laboratorium Computer Vision TitikRupa.
-
-CATATAN IMPLEMENTASI MATERI
+"""CATATAN IMPLEMENTASI MATERI
 ---------------------------
 Bab 02 — Dasar Citra Digital
-    Citra diperlakukan sebagai matriks piksel. Implementasi mencakup grayscale,
-    kuantisasi, sampling, interpolasi, operasi piksel, logika biner, dan geometri.
-    Preset HD Upscale memakai interpolasi Lanczos4 serta sharpening opsional;
-    ukuran piksel bertambah, tetapi detail asli yang tidak ada tidak diciptakan.
+    Implementasi mencakup grayscale, kuantisasi, sampling, interpolasi, operasi piksel, 
+    logika biner, dan geometri. Preset HD Upscale memakai interpolasi Lanczos4 serta 
+    sharpening opsional.
 
 Bab 03 — Transformasi Intensitas dan Filter Spasial
     Intensitas diolah melalui transformasi negatif, log, gamma, peregangan
@@ -46,12 +43,11 @@ Bab 11 — Representasi dan Deskripsi
     rule of thirds, respons tepi, tekstur/kontras, saturasi, dan pusat saliency
     sebagai petunjuk visual, bukan keputusan komposisi otomatis.
 
-CATATAN UMUM
+CATATAN
 ------------
-Modul ini menggunakan OpenCV, NumPy, dan Pillow. Setiap operasi menghasilkan
-citra keluaran beserta metrik numerik yang menjelaskan prosesnya. Hasilnya
-bersifat deterministik dan berbasis pemrosesan citra klasik; bukan penilaian
-semantik atau jaminan kualitas desain. Interpretasi tetap bergantung pada
+Menggunakan OpenCV, NumPy, dan Pillow. Setiap operasi menghasilkan
+citra keluaran beserta metrik numerik yang menjelaskan prosesnya. 
+Interpretasi tetap bergantung pada
 karakter gambar dan tujuan penggunaannya.
 """
 from __future__ import annotations
