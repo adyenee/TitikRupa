@@ -1,7 +1,36 @@
+"""Pemeriksaan kualitas citra tingkat ringkas.
+
+Modul ini menghitung indikator teknis umum dari satu citra RGB: ketajaman
+berdasarkan varians Laplacian, kepadatan tepi Canny, entropi histogram grayscale,
+rentang intensitas persentil, estimasi kontras global, dan warna rata-rata.
+Indikator tersebut diringkas menjadi skor dan daftar pemeriksaan.
+
+POTONGAN KODE REPRESENTATIF
+    gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
+    blur_value = float(cv2.Laplacian(gray, cv2.CV_64F).var())
+    edges = cv2.Canny(gray, 80, 160)
+
+Varians Laplacian menjadi proksi ketajaman karena respons turunan kedua
+cenderung meningkat pada citra dengan detail tepi yang lebih jelas. Canny
+menghasilkan peta tepi yang dipakai untuk menghitung kepadatan tepi.
+
+CATATAN INTERPRETASI
+    Kontras yang dihitung adalah estimasi global dari persentil intensitas,
+    bukan kontras pasangan teks dan latar. Skor gabungan merupakan indikator
+    heuristik untuk pemeriksaan awal, bukan penilaian estetika atau sertifikasi
+    kualitas desain.
+"""
 import cv2
 import numpy as np
 
 def analyze_image(rgb_image, blur_threshold=100):
+    """Menghitung ringkasan teknis kualitas satu citra.
+
+    Masukan RGB dikonversi ke grayscale untuk pengukuran ketajaman, tepi,
+    histogram, dan sebaran intensitas. Rerata kanal RGB menjadi warna rata-rata;
+    tiga skor heuristik dirata-ratakan dan dikembalikan bersama citra grayscale
+    serta peta tepi untuk pemeriksaan lanjutan.
+    """
     rgb = np.asarray(rgb_image, dtype=np.uint8)
     bgr = cv2.cvtColor(rgb, cv2.COLOR_RGB2BGR)
     gray = cv2.cvtColor(bgr, cv2.COLOR_BGR2GRAY)
