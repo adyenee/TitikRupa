@@ -1,10 +1,37 @@
 
+"""Pengukuran keterbacaan dan hierarki teks pada desain.
+
+Modul ini mengolah hasil kotak OCR menjadi indikator yang berhubungan dengan
+keterbacaan. Kontras lokal diperkirakan dari warna median area di luar kotak
+teks dan piksel di dalam kotak yang paling berbeda luminansinya. Tinggi teks
+juga diproyeksikan ke lebar pratinjau tertentu, kemudian dikelompokkan ke
+kategori ukuran.
+
+POTONGAN KODE REPRESENTATIF
+    bg_rgb = np.median(ring_pixels, axis=0)
+    bg_lum = float(relative_luminance(bg_rgb))
+    differences = np.abs(core_lum - bg_lum)
+    cutoff = float(np.percentile(differences, 85))
+
+Area luar kotak OCR menjadi perkiraan warna latar. Piksel di dalam kotak yang
+memiliki perbedaan luminans lebih besar dipakai sebagai perkiraan foreground.
+Rasio kontras dihitung dari luminans relatif sRGB yang telah dikonversi ke
+ruang linear.
+
+CATATAN INTERPRETASI
+    Foto, gradasi, bayangan, outline, dan tekstur dapat mengganggu asumsi
+    foreground-background. Karena itu hasil kontras diberi tingkat keandalan.
+    Klasifikasi ukuran dan hierarki merupakan heuristik pratinjau, bukan standar
+    tipografi universal atau pemahaman semantik atas fungsi teks.
+"""
+
 from __future__ import annotations
 
 import numpy as np
 
 
 def _srgb_to_linear(channel: np.ndarray) -> np.ndarray:
+    """Mengubah kanal sRGB terenkode menjadi intensitas linear."""
     channel = np.asarray(channel, dtype=np.float64) / 255.0
     return np.where(
         channel <= 0.04045,
@@ -14,6 +41,7 @@ def _srgb_to_linear(channel: np.ndarray) -> np.ndarray:
 
 
 def relative_luminance(rgb: np.ndarray) -> np.ndarray:
+    """Menghitung luminans relatif dengan bobot kanal merah, hijau, dan biru."""
     linear = _srgb_to_linear(np.asarray(rgb, dtype=np.float64))
     return (
         0.2126 * linear[..., 0]
@@ -23,6 +51,7 @@ def relative_luminance(rgb: np.ndarray) -> np.ndarray:
 
 
 def contrast_ratio(lum_a: float, lum_b: float) -> float:
+    """Menghitung rasio luminans antara warna yang lebih terang dan lebih gelap."""
     lighter = max(float(lum_a), float(lum_b))
     darker = min(float(lum_a), float(lum_b))
     return (lighter + 0.05) / (darker + 0.05)
@@ -46,6 +75,12 @@ def estimate_local_contrast(
     treated as likely foreground. This is intentionally labelled as an
     estimate because photographs, gradients, shadows and outlines can
     invalidate the assumption.
+    """
+    """Memperkirakan kontras teks terhadap latar di sekitar kotak OCR.
+
+    Area luar kotak menjadi kandidat latar, sedangkan piksel bagian dalam yang
+    berbeda luminans paling besar menjadi kandidat teks. Variasi warna pada
+    cincin latar digunakan sebagai indikator keandalan estimasi.
     """
     image_h, image_w = rgb_image.shape[:2]
     x, y, w, h = box["x"], box["y"], box["w"], box["h"]
@@ -127,13 +162,14 @@ def estimate_local_contrast(
 
 
 def displayed_text_height(box: dict, image_width: int, target_display_width: int = 360) -> float:
-    """Estimate line height after scaling the image to a chosen display width."""
+    """Memproyeksikan tinggi kotak OCR ke ukuran lebar pratinjau tertentu."""
     if image_width <= 0:
         return 0.0
     return float(box["h"]) * float(target_display_width) / float(image_width)
 
 
 def classify_text_size(display_height: float) -> tuple[str, str]:
+    """Mengelompokkan tinggi teks pratinjau ke label dan tingkat prioritas heuristik."""
     """
     Practical preview heuristic, not a typography standard.
     Values refer to detected line-box height after scaling to display width.
@@ -148,6 +184,11 @@ def classify_text_size(display_height: float) -> tuple[str, str]:
 
 
 def analyze_hierarchy(items: list[dict], image_height: int) -> dict:
+    """Membandingkan tinggi kotak teks terbesar dengan tinggi median deteksi.
+
+    Rasio ukuran dan posisi vertikal kandidat terbesar menjadi indikator awal
+    hierarki; fungsi ini tidak mengetahui makna semantik setiap baris teks.
+    """
     if not items:
         return {
             "candidate_index": None,
@@ -194,6 +235,11 @@ def recommendations_for_item(
     role: str = "Teks isi",
     display_width: int = 360,
 ) -> list[dict]:
+    """Menyusun temuan per baris berdasarkan confidence, ukuran, dan kontras.
+
+    Ambang ukuran mengikuti lebar pratinjau, sedangkan ambang kontras berbeda
+    untuk teks besar dan teks isi. Keluaran berupa daftar temuan terstruktur.
+    """
     suggestions = []
 
     if item["confidence"] < 0.55:
