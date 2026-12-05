@@ -1,3 +1,21 @@
+"""Deteksi teks pada citra menggunakan OCR dengan pemetaan koordinat.
+
+RapidOCR menjadi mesin utama dan diinisialisasi sekali melalui cache. Gambar
+berukuran besar diperkecil sesuai batas sisi maksimum sebelum inferensi, lalu
+koordinat poligon dikembalikan ke sistem koordinat gambar sumber. Tesseract
+menjadi jalur alternatif bila RapidOCR tidak tersedia atau gagal.
+
+POTONGAN KODE REPRESENTATIF
+    scale = min(1.0, float(max_side) / max(original_w, original_h))
+    output = engine(bgr)
+    points = points / scale
+
+Setiap baris teks menyimpan isi, confidence, poligon, kotak pembatas, dan
+informasi mesin OCR bila tersedia. OCR dapat keliru pada font dekoratif, teks
+kecil, perspektif, latar ramai, atau kontras rendah. Confidence merupakan skor
+mesin, bukan verifikasi kebenaran isi tulisan.
+"""
+
 
 from __future__ import annotations
 
