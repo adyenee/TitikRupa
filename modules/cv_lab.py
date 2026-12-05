@@ -43,12 +43,28 @@ Bab 11 — Representasi dan Deskripsi
     rule of thirds, respons tepi, tekstur/kontras, saturasi, dan pusat saliency
     sebagai petunjuk visual, bukan keputusan komposisi otomatis.
 
-CATATAN
+POTONGAN KODE REPRESENTATIF
+----------------------------
+    gray = _gray(rgb)
+    spectrum = np.fft.fftshift(np.fft.fft2(gray.astype(np.float32)))
+    mag = 20 * np.log1p(np.abs(spectrum))
+
+    Potongan tersebut menggambarkan transformasi citra grayscale ke domain
+    frekuensi. FFT 2D menghasilkan spektrum kompleks, fftshift memusatkan
+    komponen frekuensi rendah, dan magnitudo logaritmik membentuk representasi
+    yang dapat divisualisasikan.
+
+    out, metrics = run_operation(rgb, operation, params)
+    Struktur keluaran memisahkan citra hasil dari metrik pengukuran. Metrik
+    dapat memuat parameter algoritma, dimensi, energi frekuensi, geometri,
+    statistik tekstur, atau jumlah region sesuai operasi yang dipilih.
+
+CATATAN UMUM
 ------------
-Menggunakan OpenCV, NumPy, dan Pillow. Setiap operasi menghasilkan
-citra keluaran beserta metrik numerik yang menjelaskan prosesnya. 
-Interpretasi tetap bergantung pada
-karakter gambar dan tujuan penggunaannya.
+Modul menggunakan OpenCV, NumPy, dan Pillow. Setiap operasi menghasilkan citra
+keluaran beserta metrik numerik yang menjelaskan prosesnya. Pemrosesan bersifat
+klasik dan berbasis piksel/kontur, bukan pemahaman semantik atas isi gambar.
+Interpretasi tetap bergantung pada karakter gambar dan tujuan penggunaannya.
 """
 from __future__ import annotations
 
