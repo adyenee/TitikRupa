@@ -1,3 +1,33 @@
+"""Analisis elemen visual, palet warna, dan karakter tata letak.
+
+Kandidat region nonteks diidentifikasi melalui respons tepi, tekstur lokal,
+dan saturasi. Kotak OCR dikeluarkan dari mask kandidat. Kontur yang tersisa
+difilter berdasarkan ukuran, bentuk, area valid, dan kemiripan kotak. Fungsi
+lain menghitung warna dominan, cakupan elemen, alignment, ruang kosong,
+distribusi bobot visual, serta temuan heuristik.
+
+POTONGAN KODE REPRESENTATIF
+    candidate = (
+        (edges > 0)
+        | (local_std > 12.0)
+        | ((sat > 72) & (local_std > 5.5))
+    ).astype(np.uint8) * 255
+    candidate = cv2.bitwise_and(candidate, valid)
+
+Tepi, tekstur, atau saturasi membentuk kandidat aktivitas visual. Mask valid
+mengurangi kemungkinan teks OCR terbaca sebagai ikon. Operasi morfologi
+menghubungkan region berdekatan sebelum kontur dievaluasi.
+
+Palet dominan diperoleh dengan k-means pada sampel piksel. Profil layout
+menghitung cakupan union kotak, margin, pola alignment, jarak antarkotak, dan
+bobot visual dari kontras, saturasi, serta tepi. Overlay membedakan kandidat
+visual dan teks; heatmap menampilkan distribusi aktivitas visual relatif.
+
+Kandidat region bukan pengenalan objek semantik. Foto, ornamen, tekstur, dan
+bidang dekoratif dapat membentuk kotak kandidat. Status keseimbangan dan
+harmoni warna merupakan ringkasan numerik, bukan penilaian estetika mutlak.
+""
+
 from __future__ import annotations
 
 import cv2
